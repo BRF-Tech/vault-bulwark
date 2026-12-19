@@ -1,0 +1,22 @@
+{
+  "name": "vault-bulwark",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Vault for Bulwark Mail: open your Vaultwarden or Bitwarden web vault, and share secrets in messages as Bitwarden Send links.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "package": "node scripts/build.mjs && node scripts/package.mjs",
+    "test": "vitest run",
+    "check": "node scripts/check.mjs"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.5.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "fflate": "0.8.2",
+    "vitest": "3.2.4"
+  }
+}

@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.zip
+*.zip.sha256
+out/
+.claude/
+.DS_Store

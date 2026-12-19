@@ -1,0 +1,68 @@
+name: Release
+
+# Run by hand with the version that package.json and manifest.json already
+# carry (Actions > Release > Run workflow, or `gh workflow run release.yml -f
+# version=0.1.0`). It tests and packages that commit, then publishes the
+# GitHub release v<version> with vault.zip and its SHA-256 attached, and the
+# CHANGELOG.md section as the notes. The release appears only once the files
+# are on it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release, without the v (it must match package.json and manifest.json)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release v${{ inputs.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Version, notes
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          case "$VERSION" in
+            [0-9]*.[0-9]*.[0-9]*) ;;
+            *) echo "not a version: $VERSION"; exit 1 ;;
+          esac
+          node scripts/version.mjs "$VERSION" "$RUNNER_TEMP/notes.md"
+      - run: npm ci
+      - run: npm test
+      - run: npm run package
+      - run: npm run check
+      - name: Digest
+        run: |
+          sha256sum vault.zip > vault.zip.sha256
+          cat vault.zip.sha256
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "v$VERSION is already released"
+            exit 1
+          fi
+          gh release create "v$VERSION" vault.zip vault.zip.sha256 \
+            --target "$GITHUB_SHA" --title "v$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
