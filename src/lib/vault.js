@@ -24,6 +24,8 @@ export const DEVICE_KEY = 'device';
 export const DEVICE_NAME = 'Bulwark Mail';
 /** Bitwarden's device type for a browser it doesn't know. */
 export const DEVICE_TYPE = 14;
+/** The Bitwarden client this speaks like. Vaultwarden 2026.11 and Bitwarden refuse a sign-in without one. */
+export const CLIENT_VERSION = '2026.11.0';
 
 export const TWO_FACTOR = { authenticator: 0, email: 1 };
 
@@ -125,6 +127,7 @@ function tokenInit(input, capture) {
       Accept: 'application/json',
       'Content-Type': 'application/x-www-form-urlencoded; charset=utf-8',
       'Device-Type': String(DEVICE_TYPE),
+      'Bitwarden-Client-Version': CLIENT_VERSION,
     },
     body: tokenForm(input),
     ...(capture ? { capture: { secret: 'access_token' } } : {}),

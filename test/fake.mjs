@@ -130,6 +130,10 @@ export function fakeVault(account, { base = 'https://vault.test', twoFactor = nu
     }
     if (path === '/identity/connect/token') {
       const form = new URLSearchParams(init.body);
+      // Vaultwarden 2026.11 refuses every sign-in without it.
+      if (!/^\d{4}\.\d+\.\d+$/.test(init.headers['Bitwarden-Client-Version'] || '')) {
+        return { status: 400, body: { error: 'version_header_missing', error_description: 'No client version header found', ErrorModel: { Message: 'No client version header found' } } };
+      }
       if (form.get('username') !== account.email || form.get('password') !== account.hash) {
         return { status: 400, body: { error: 'invalid_grant', error_description: 'Username or password is incorrect. Try again', ErrorModel: { Message: 'Username or password is incorrect. Try again' } } };
       }

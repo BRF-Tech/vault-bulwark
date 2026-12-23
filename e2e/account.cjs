@@ -71,7 +71,7 @@ async function post(path, body, token, method = 'POST') {
     grant_type: 'password', username: email, password: hash, scope: 'api offline_access', client_id: 'cli',
     deviceType: '14', deviceIdentifier: crypto.randomUUID(), deviceName: 'account.cjs',
   });
-  const tok = await fetch(`${base}/identity/connect/token`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form });
+  const tok = await fetch(`${base}/identity/connect/token`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Bitwarden-Client-Version': '2026.11.0' }, body: form });
   const t = await tok.json();
   if (!t.access_token) { console.log('login', tok.status, JSON.stringify(t).slice(0, 200)); process.exit(1); }
   const get = await post('/api/two-factor/get-authenticator', { masterPasswordHash: hash }, t.access_token);
