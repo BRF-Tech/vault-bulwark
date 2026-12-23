@@ -1,7 +1,7 @@
 {
   "id": "vault",
   "name": "Vault",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "BRF Tech",
   "description": "Open your Vaultwarden or Bitwarden web vault from the webmail, straight into single sign-on when your organisation uses it, and share a secret in a message as a Bitwarden Send link: the text is encrypted in your browser with your vault's keys, which your master password opens there for that one link. The vault is never shown inside the webmail, and no password, key or token is stored.",
   "type": "ui-extension",

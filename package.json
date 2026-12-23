@@ -1,6 +1,6 @@
 {
   "name": "vault-bulwark",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Vault for Bulwark Mail: open your Vaultwarden or Bitwarden web vault, and share secrets in messages as Bitwarden Send links.",
   "license": "MIT",

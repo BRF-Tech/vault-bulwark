@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.1 - 2026-12-23
 
 - **Vault link** signs in to Vaultwarden 2026.11 and later again. Those servers
   refuse a sign-in that doesn't name a client version, and the plugin now sends one.
