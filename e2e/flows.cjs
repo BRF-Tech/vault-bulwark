@@ -22,6 +22,8 @@ const tag = `${step}-${lang}-${theme}`;
 const log = (...a) => console.log(`[${tag}]`, ...a);
 const LOGIN_PATH = process.env.BULWARK_LOGIN_PATH || '/login';
 const IGNORE = process.env.IGNORE_HTTPS_ERRORS === '1';
+// Bulwark 1.24 names the frame after the plugin, earlier versions "plugin-vault-slot".
+const SLOT = '[role=dialog] iframe[title^="Vault"], [role=dialog] iframe[title="plugin-vault-slot"]';
 const SECRET = `wifi: Ğüşİ-${Date.now().toString(36)} <&>`;
 
 async function shot(page, name) {
@@ -44,7 +46,7 @@ async function signIn(page) {
 async function dialogFrame(page, timeout = 30000) {
   const deadline = Date.now() + timeout;
   while (Date.now() < deadline) {
-    const handles = await page.$$('[role=dialog] iframe[title="plugin-vault-slot"]');
+    const handles = await page.$$(SLOT);
     const h = handles[handles.length - 1];
     if (h) {
       const f = await h.contentFrame();
@@ -80,7 +82,7 @@ async function startLink(page) {
   log('Vault link via', how);
   // The webmail's own window, the first time: approve the vault's server.
   const approve = page.locator('[role=dialog] button[type=submit]');
-  const f0 = page.locator('[role=dialog] iframe[title="plugin-vault-slot"]');
+  const f0 = page.locator(SLOT);
   for (let i = 0; i < 40 && !(await approve.count()) && !(await f0.count()); i += 1) await page.waitForTimeout(500);
   if (await approve.count() && !(await f0.count())) {
     await shot(page, 'approve-server');
